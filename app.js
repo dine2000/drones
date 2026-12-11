@@ -1,65 +1,31 @@
-const C={body:0x3b5163,steel:0x93a8b8,sand:0xe8d9b5,teal:0x2f7a70,acc:0x5fb3a6,dark:0x24323e},PI=Math.PI;
 const $=s=>document.querySelector(s);
-const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.25,flatShading:true},o));
-const add=(p,g,m,pos=[0,0,0],rot)=>{const o=new THREE.Mesh(g,m);o.position.set(...pos);if(rot)o.rotation.set(...rot);p.add(o);return o};
-const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Y=(r,h,s=16)=>new THREE.CylinderGeometry(r,r,h,s);
-const wrap=(p,ax,pos)=>{const w=new THREE.Group();w.rotation[ax]=PI/2;w.position.set(...pos);w.add(p);return w};
 
-/* ---------- المجسمات ---------- */
-function prop(r,m){const g=new THREE.Group();add(g,B(2*r,.03,.14),m);add(g,Y(.07,.08),M(C.dark),[0,.03,0]);
-  add(g,new THREE.CircleGeometry(r,32),M(C.sand,{transparent:true,opacity:.1,side:2}),[0,0,0],[-PI/2,0,0]);return g}
+/* ---------- procedural studio environment for realistic metal reflections ---------- */
+function envMap(r){
+  try{const s=new THREE.Scene(),pm=new THREE.PMREMGenerator(r);
+    s.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:0x1c3040,side:THREE.BackSide})));
+    [[0,12,0,14,1,14,2.4],[-12,4,6,1,8,10,1.5],[12,3,-6,1,8,10,1.2]].forEach(([x,y,z,w,h,d,i])=>{
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(0xffffff).multiplyScalar(i)}));m.position.set(x,y,z);s.add(m)});
+    const t=pm.fromScene(s,.04).texture;pm.dispose();return t}catch(e){return null}}
 
-function quad(){
-  const g=new THREE.Group(),m={fc:M(C.teal),esc:M(C.steel),motor:M(C.steel),prop:M(C.sand),bat:M(C.dark),gps:M(C.sand)},
-    P={fc:[],esc:[],motor:[],prop:[],bat:[],gps:[]},spin=[],pr=[],L=2.2,fr=M(C.body);
-  const T=(k,o)=>{o.userData.b=o.position.y;P[k].push(o);return o};
-  add(g,B(1.5,.14,1.5),fr);
-  const f=T('fc',add(g,B(.7,.08,.7),m.fc,[0,.11,0]));add(f,B(.2,.06,.2),M(C.sand),[0,.07,0]);
-  T('bat',add(g,B(1.1,.28,.5),m.bat,[0,-.22,0]));
-  add(g,Y(.03,.5),M(C.dark),[0,.4,-.55]);T('gps',add(g,Y(.28,.06,20),m.gps,[0,.7,-.55]));
-  for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.y=PI/4+i*PI/2;g.add(a);
-    add(a,B(L,.08,.16),fr,[L/2,0,0]);
-    T('esc',add(a,B(.5,.07,.2),m.esc,[L*.5,.08,0]));
-    T('motor',add(a,Y(.2,.26),m.motor,[L,.1,0]));
-    const p=prop(1,m.prop);p.position.set(L,.3,0);a.add(p);T('prop',p);pr.push(p);spin.push([p,'y',(i%2?-1:1)*40])}
-  g.userData={m,P,spin,pr};return g}
-
-function plane(){
-  const g=new THREE.Group(),b=M(C.body),w=M(C.sand),p=prop(.7,M(C.sand));
-  add(g,Y(.28,3.2),b,[0,0,0],[PI/2,0,0]);add(g,new THREE.ConeGeometry(.28,.6,16),b,[0,0,1.9],[PI/2,0,0]);
-  add(g,B(5.6,.07,.9),w,[0,.05,.3]);add(g,B(1.8,.06,.5),w,[0,.05,-1.4]);add(g,B(.07,.7,.5),w,[0,.4,-1.4]);
-  g.add(wrap(p,'x',[0,0,2.25]));g.userData={spin:[[p,'y',60]]};return g}
-
-function heli(){
-  const g=new THREE.Group(),b=M(C.body),s=M(C.steel),sp=[];
-  add(g,new THREE.SphereGeometry(.8,16,12),b).scale.set(1,.85,1.5);
-  add(g,Y(.08,2.6),b,[0,.1,-2],[PI/2,0,0]);add(g,B(.06,.6,.4),M(C.sand),[0,.35,-3.2]);add(g,Y(.06,.5),M(C.dark),[0,.85,0]);
-  const R=prop(2.5,M(C.sand));R.position.y=1.12;g.add(R);sp.push([R,'y',30]);
-  const t=prop(.45,M(C.sand));g.add(wrap(t,'z',[.15,.35,-3.2]));sp.push([t,'y',50]);
-  [-.55,.55].forEach(x=>{add(g,Y(.04,1.8),s,[x,-.9,0],[PI/2,0,0]);[-.4,.5].forEach(z=>add(g,Y(.03,.55),s,[x,-.65,z]))});
-  g.userData={spin:sp};return g}
-
-function vtol(){
-  const g=plane(),sp=g.userData.spin;
-  [-1.5,1.5].forEach(x=>{add(g,Y(.05,3.4),M(C.steel),[x,0,0],[PI/2,0,0]);
-    [-1.2,1.2].forEach(z=>{const p=prop(.6,M(C.sand));p.position.set(x,.2,z);g.add(p);sp.push([p,'y',(x*z>0?1:-1)*45])})});
-  return g}
-
-/* ---------- المشهد ---------- */
+/* ---------- reusable stage: orbit camera, soft shadows, floor rings ---------- */
 const stages=[];
 function stage(id,fn,o={}){
   const cv=document.getElementById(id),r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-  r.setPixelRatio(Math.min(devicePixelRatio,2));
-  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);
-  cam.position.set(0,1.5,o.d||13);cam.lookAt(0,0,0);
-  sc.add(new THREE.HemisphereLight(0xe6f4f0,0x1b2a37,1.1));
-  const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,8,6);sc.add(dl);
-  const root=new THREE.Group();sc.add(root);
-  const S={cv,r,sc,cam,root,rx:.35,ry:.7,auto:o.auto!==false,vis:false,drag:false};
-  S.set=f=>{if(S.obj)root.remove(S.obj);S.obj=f();root.add(S.obj)};S.set(fn);
+  r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;
+  r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.1,100);sc.environment=envMap(r);
+  sc.add(new THREE.HemisphereLight(0xcfe8e4,0x0e1923,.5));
+  const k=new THREE.DirectionalLight(0xffffff,1.6);k.position.set(5,9,5);k.castShadow=true;k.shadow.mapSize.set(1024,1024);
+  Object.assign(k.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});k.shadow.bias=-.0005;sc.add(k);
+  const rim=new THREE.DirectionalLight(0x5fb3a6,1.2);rim.position.set(-6,3,-6);sc.add(rim);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.ShadowMaterial({opacity:.4}));fl.rotation.x=-PI/2;fl.position.y=-1.8;fl.receiveShadow=true;sc.add(fl);
+  [[4.6,4.64,.5],[7,7.03,.25]].forEach(([a,b,op])=>{const m=new THREE.Mesh(new THREE.RingGeometry(a,b,128),new THREE.MeshBasicMaterial({color:0x5fb3a6,transparent:true,opacity:op,side:2}));m.rotation.x=-PI/2;m.position.y=-1.79;sc.add(m)});
+  const S={cv,r,sc,cam,el:.3,az:.8,d:o.d||14,auto:o.auto!==false,vis:false,drag:false};
+  S.set=f=>{if(S.obj)sc.remove(S.obj);S.obj=f();sc.add(S.obj);S.obj.traverse(m=>{if(m.isMesh){m.castShadow=!m.material.transparent;m.receiveShadow=true}})};S.set(fn);
   let x=0,y=0;
   cv.onpointerdown=e=>{S.drag=true;x=e.clientX;y=e.clientY;cv.setPointerCapture(e.pointerId)};
-  cv.onpointermove=e=>{if(!S.drag)return;S.ry+=(e.clientX-x)*.01;S.rx=Math.max(-.2,Math.min(1.2,S.rx+(e.clientY-y)*.01));x=e.clientX;y=e.clientY};
+  cv.onpointermove=e=>{if(!S.drag)return;S.az-=(e.clientX-x)*.008;S.el=Math.max(.05,Math.min(1.25,S.el+(e.clientY-y)*.006));x=e.clientX;y=e.clientY};
   cv.onpointerup=cv.onpointercancel=()=>S.drag=false;
   new IntersectionObserver(e=>S.vis=e[0].isIntersecting).observe(cv);
   stages.push(S);return S}
@@ -69,61 +35,71 @@ const clk=new THREE.Clock();
   stages.forEach(S=>{if(!S.vis)return;
     const w=S.cv.clientWidth,h=S.cv.clientHeight;
     if(S.cv.width!==Math.round(w*S.r.getPixelRatio())){S.r.setSize(w,h,false);S.cam.aspect=w/h;S.cam.updateProjectionMatrix()}
-    if(S.auto&&!S.drag)S.ry+=dt*.3;S.root.rotation.set(S.rx,S.ry,0);
+    if(S.auto&&!S.drag)S.az+=dt*.25;
+    S.cam.position.set(S.d*Math.cos(S.el)*Math.sin(S.az),S.d*Math.sin(S.el),S.d*Math.cos(S.el)*Math.cos(S.az));S.cam.lookAt(0,-.2,0);
     (S.obj.userData.spin||[]).forEach(([o,a,s])=>o.rotation[a]+=s*dt);
     S.tick&&S.tick(dt);S.r.render(S.sc,S.cam)})})();
 
 const tabs=(box,items,cb)=>{
   box.innerHTML=Object.keys(items).map(k=>`<button data-k="${k}">${items[k].n}</button>`).join('');
-  box.onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...box.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));cb(k)};
+  box.onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...box.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));cb(k);e.target.blur()};
   box.firstChild.click()};
 
-/* ---------- 1) الأنواع ---------- */
-stage('c0',quad);
+/* ---------- 1) Types ---------- */
+stage('c0',quad,{d:15});
 const T1={
-  multi:{n:'متعدد الدوارات',f:quad,d:'الأكثر انتشاراً (Multirotor): أربعة دوارات أو أكثر، ويتحكم بحركته بتغيير سرعة كل محرك دون أجزاء ميكانيكية متحركة للتوجيه.',l:['إقلاع وهبوط عمودي وتحليق ثابت','بسيط ميكانيكياً ورخيص','زمن الطيران قصير (٢٠–٤٠ دقيقة)','للتصوير والتفتيش والمسح القريب']},
-  fixed:{n:'ثابت الجناح',f:plane,d:'يولّد الرفع من حركته الأمامية فوق الجناح (Fixed-wing). محرك واحد للدفع وأسطح تحكم تحرّكها السيرفو.',l:['كفاءة عالية وطيران لساعات','سرعة ومدى كبيران','يحتاج مدرجاً أو إطلاقاً باليد ولا يحلّق ثابتاً','للمسح الخرائطي والمراقبة بعيدة المدى']},
-  heli:{n:'مروحي',f:heli,d:'دوار رئيسي كبير ودوار ذيل يوازن عزم الدوران. تتغير زاوية ميل الريشات عبر السيرفو للتحكم بالرفع والاتجاه.',l:['يرفع حمولات أثقل ويطير أطول من الرباعي','ميكانيكا معقدة وصيانة أكثر','ريشاته الكبيرة أخطر عند الاقتراب','للحمولات الثقيلة ومسح LiDAR']},
-  vtol:{n:'هجين VTOL',f:vtol,d:'يقلع ويهبط عمودياً بدوارات، ثم يتحول إلى طيران أمامي بجناح، فيجمع ميزتي النوعين.',l:['لا يحتاج مدرجاً ويطير مسافات طويلة','أثقل وأكثر تعقيداً','كفاءته أقل من ثابت الجناح الصرف','للخرائط وخطوط الأنابيب والإسعاف']}};
-const S1=stage('c1',quad);
-tabs($('#tabs'),T1,k=>{const t=T1[k];S1.set(t.f);$('#tn').textContent=t.n;$('#td').textContent=t.d;$('#tl').innerHTML=t.l.map(x=>`<li>${x}</li>`).join('')});
+  multi:{n:'Multirotor',f:quad,d:'Quad-, hexa- or octocopters with fixed-pitch propellers. Attitude and position are controlled only by changing the speed of each motor, so no mechanical linkages are needed for steering.',l:'Rotors (thrust vectoring by motor RPM)',e:'15–40 min',h:'Excellent',u:'Photography, inspection, surveying, light delivery'},
+  fixed:{n:'Fixed-wing',f:plane,d:'The wing generates lift from forward airspeed. One propeller provides thrust, while ailerons, elevator and rudder are moved by servos to control roll, pitch and yaw.',l:'Wing (needs forward airspeed)',e:'1 h to several hours',h:'Not possible',u:'Mapping, long-range survey, patrol'},
+  heli:{n:'Single-rotor',f:heli,d:'One large main rotor and a tail rotor that cancels its torque. A servo-driven swashplate changes blade pitch collectively (lift) and cyclically (direction).',l:'Main rotor with variable blade pitch',e:'30–90 min',h:'Excellent',u:'Heavy payloads, LiDAR survey, agriculture'},
+  vtol:{n:'Hybrid VTOL',f:vtol,d:'Takes off and lands vertically on lift rotors, then transitions to wing-borne cruise with a forward propeller, combining the advantages of both concepts.',l:'Rotors for take-off, wing for cruise',e:'1–3 hours',h:'Yes (rotor phase)',u:'Pipeline and power-line inspection, medical delivery'}};
+const S1=stage('c1',quad,{d:14});
+tabs($('#tabs'),T1,k=>{const t=T1[k];S1.set(t.f);S1.d=k=='heli'?16:14;$('#tn').textContent=t.n;$('#td').textContent=t.d;
+  $('#tl').innerHTML=[['Lift source',t.l],['Endurance',t.e],['Hovering',t.h],['Typical uses',t.u]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')});
 
-/* ---------- 2) المكونات والتحكم ---------- */
+/* ---------- 2) Hardware (exploded view) ---------- */
 const T2={
-  fc:{n:'المتحكم + IMU',d:'دماغ الطائرة. يقرأ الـIMU (مقياس تسارع وجيروسكوب) مئات المرات في الثانية، يقارن الوضع الفعلي بالمطلوب ويحسب سرعة كل محرك.'},
-  esc:{n:'ESC',d:'المتحكم الإلكتروني بالسرعة: يحوّل إشارة FC (PWM أو DShot) إلى تيار ثلاثي الأطوار للمحرك عديم الفرش. محرك واحد لكل ESC.'},
-  motor:{n:'المحركات',d:'محركات Brushless تدور بتبديل المجال المغناطيسي. قيمة KV هي عدد الدورات في الدقيقة لكل فولت، ويدور نصفها مع عقارب الساعة والنصف الآخر عكسها.'},
-  prop:{n:'المراوح',d:'تحوّل دوران المحرك إلى دفع. المراوح الأكبر والأبطأ أعلى كفاءة، والأصغر أسرع استجابة.'},
-  bat:{n:'البطارية',d:'بطارية LiPo مصدر الطاقة. الرقم S هو عدد الخلايا (٣٫٧ فولت لكل خلية)، وتُقاس السعة بـ mAh وقدرة التفريغ بـ C.'},
-  gps:{n:'GPS والبوصلة',d:'تحدد الموقع والاتجاه، وبهما يثبت الدرون مكانه ويعود تلقائياً إلى نقطة الإقلاع.'}};
-const D={fc:1.1,gps:1.9,bat:-1.2,prop:.9,motor:.35,esc:.6};
+  fc:{n:'Flight controller + IMU',d:'The brain of the aircraft. A 32-bit microcontroller reads the IMU (3-axis gyroscope and 3-axis accelerometer, sampled up to several kHz) together with the barometer and compass, estimates attitude, runs the control loops and outputs a command for every motor.'},
+  esc:{n:'ESC',d:'Electronic Speed Controller. It receives a throttle signal (PWM, OneShot or DShot) from the flight controller and switches the battery’s DC into three-phase drive for a brushless motor using MOSFETs. One ESC per motor, rated by maximum current (for example 30 A).'},
+  motor:{n:'Brushless motor',d:'A BLDC outrunner: permanent magnets on the rotating bell turn around a fixed stator whose coils the ESC energises in sequence. The KV rating (RPM per volt) matches the motor to the propeller; half the motors spin clockwise and half counter-clockwise.'},
+  prop:{n:'Propeller',d:'Converts motor torque into thrust. Diameter and pitch (for example 10×4.5 in) set its behaviour: large, slow propellers are efficient, small, high-pitch ones respond faster. Inspect for chips, cracks and balance before every flight.'},
+  bat:{n:'LiPo battery',d:'The energy source. Nominal voltage is 3.7 V per cell, so 4S = 14.8 V. Capacity (mAh) sets endurance and the C-rating sets the maximum continuous current (capacity × C). Avoid discharging below about 3.5 V per cell and check for swelling.'},
+  gps:{n:'GNSS + compass',d:'The GNSS receiver gives position and ground speed, and the magnetometer gives heading. They enable position hold, waypoint missions and return-to-home, and are mounted on a mast away from motors and power wires to avoid magnetic interference.'}};
+const D={fc:1.1,gps:1.7,bat:-1.1,prop:1,motor:.45,esc:.75};
 let sel='fc',ex=0,tg=0;
-const S2=stage('c2',quad,{d:15});
+const S2=stage('c2',quad,{d:16});
 $('#ex').oninput=e=>tg=+e.target.value;
-S2.tick=()=>{ex+=(tg-ex)*.12;const u=S2.obj.userData;
-  for(const k in u.P){u.m[k].emissive.setHex(k===sel?C.acc:0);u.m[k].emissiveIntensity=.55;u.P[k].forEach(o=>o.position.y=o.userData.b+D[k]*ex)}};
+S2.tick=()=>{ex+=(tg-ex)*.12;const P=S2.obj.userData.P;
+  for(const k in P)P[k].forEach(o=>{o.position.y=o.userData.b+D[k]*ex;o.traverse(m=>{if(m.isMesh&&m.material.emissive&&!m.material.transparent){m.material.emissive.setHex(k===sel?0x5fb3a6:0);m.material.emissiveIntensity=.5}})})};
 tabs($('#ptabs'),T2,k=>{sel=k;$('#pn').textContent=T2[k].n;$('#pd').textContent=T2[k].d});
 
-/* ---------- 3) الفيزياء ---------- */
+/* ---------- 3) Flight dynamics ---------- */
 const mo=(n,d,o)=>({n,d,t:.5,p:0,r:0,y:0,...o});
 const MO={
-  hover:mo('تحليق','مجموع دفع المحركات يساوي الوزن، فتتوازن القوى ويبقى الدرون ثابتاً.'),
-  up:mo('صعود','زيادة سرعة المحركات الأربعة معاً: الرفع أكبر من الوزن.',{t:.68}),
-  down:mo('هبوط','إنقاص سرعة المحركات معاً: الوزن أكبر من الرفع.',{t:.34}),
-  pitch:mo('ميل أمامي','تسريع المحركين الخلفيين وإبطاء الأماميين: ينحني الأنف ويتحرك الدرون للأمام.',{p:.12}),
-  roll:mo('ميل جانبي','تسريع المحركين الأيسرين وإبطاء الأيمنين: يميل يميناً ويتحرك في اتجاهه.',{r:.12}),
-  yaw:mo('دوران Yaw','تسريع زوج المحركات القطريين المتشابهين في الاتجاه: عزم رد الفعل يدير الجسم حول محوره.',{y:.1})};
+  hover:mo('Hover','Total thrust equals weight (T = W). The net force is zero, so the drone holds its altitude.'),
+  up:mo('Climb','All four motors speed up together. Thrust exceeds weight, producing a net upward force.',{t:.68}),
+  down:mo('Descend','All motors slow down together. Weight exceeds thrust, so the drone sinks.',{t:.34}),
+  pitch:mo('Pitch forward','Rear motors speed up and front motors slow down. The nose pitches down and the thrust vector tilts forward.',{p:.12}),
+  roll:mo('Roll right','Left motors speed up and right motors slow down. The drone rolls right and the thrust vector tilts to the right.',{r:.12}),
+  yaw:mo('Yaw','The two counter-clockwise motors speed up and the two clockwise motors slow down. The net reaction torque (Newton’s third law) turns the body about the vertical axis.',{y:.1})};
 let md=MO.hover;const cur=[.5,.5,.5,.5],bars=$('#bars');
-bars.innerHTML=[1,2,3,4].map(i=>`<div class="bar"><span>M${i}</span><i><u></u></i><em></em></div>`).join('');
-const S3=stage('c3',quad,{d:15,auto:false});S3.obj.userData.spin=[];S3.obj.rotation.order='YXZ';
-S3.tick=dt=>{const{t,p,r,y}=md,o=S3.obj,k=Math.min(1,dt*4),
-  v=[t-p-r+y,t-p+r-y,t+p+r+y,t+p-r-y];
-  v.forEach((x,i)=>{cur[i]+=(x-cur[i])*Math.min(1,dt*5);o.userData.pr[i].rotation.y+=(i%2?-1:1)*cur[i]*80*dt;
+bars.innerHTML=['M1 front right','M2 front left','M3 rear left','M4 rear right'].map(n=>`<div class="bar"><span>${n}</span><i><u></u></i><em></em></div>`).join('');
+const S3=stage('c3',quad,{d:16,auto:false});S3.obj.userData.spin=[];S3.obj.rotation.order='YXZ';
+S3.tick=dt=>{const{t,p,r,y}=md,o=S3.obj,k=Math.min(1,dt*4),v=[t-p-r+y,t-p+r-y,t+p+r+y,t+p-r-y];
+  v.forEach((x,i)=>{cur[i]+=(x-cur[i])*Math.min(1,dt*5);o.userData.pr[i].rotation.y+=(i%2?-1:1)*cur[i]*90*dt;
     bars.children[i].children[1].firstChild.style.width=cur[i]*100+'%';bars.children[i].children[2].textContent=Math.round(cur[i]*100)+'%'});
   o.rotation.x+=(-p*3-o.rotation.x)*k;o.rotation.z+=(-r*3-o.rotation.z)*k;o.rotation.y-=y*6*dt;
   o.position.y+=((t-.5)*7-o.position.y)*Math.min(1,dt*3)};
 tabs($('#mtabs'),MO,k=>{md=MO[k];$('#md').textContent=md.d});
 
-$('#m').oninput=e=>{const m=+e.target.value,w=m*9.81;
-  $('#mv').textContent=m.toFixed(2);$('#w').textContent=w.toFixed(1);$('#th').textContent=(w*2).toFixed(1);$('#pm').textContent=Math.round(m*500)};
-$('#m').oninput({target:$('#m')});
+/* ---------- Hover calculator (momentum theory) ---------- */
+function calc(){const m=+$('#m').value,dia=+$('#dia').value,W=m*9.81,A=4*PI*Math.pow(dia*.0254/2,2),P=Math.pow(W,1.5)/Math.sqrt(2*1.225*A);
+  $('#mv').textContent=m.toFixed(2);$('#dv').textContent=dia;$('#w').textContent=W.toFixed(1);$('#th').textContent=(2*W).toFixed(1);
+  $('#pm').textContent=Math.round(m*500);$('#pi').textContent=Math.round(P);$('#pe').textContent=Math.round(P/.55)}
+$('#m').oninput=$('#dia').oninput=calc;calc();
+
+/* ---------- Presentation controls: slide counter, progress bar, keyboard ---------- */
+const secs=[...document.querySelectorAll('section')];let cs=0;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cs=secs.indexOf(e.target);$('#cnt').textContent=`${cs+1} / ${secs.length}`;$('#pg').style.width=(cs+1)/secs.length*100+'%'}}),{rootMargin:'-45% 0px -45% 0px'});
+secs.forEach(s=>io.observe(s));
+addEventListener('keydown',e=>{const n={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(!n||/INPUT|BUTTON/.test(e.target.tagName))return;
+  e.preventDefault();secs[Math.max(0,Math.min(secs.length-1,cs+n))].scrollIntoView()});

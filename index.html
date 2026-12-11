@@ -1,75 +1,91 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الدرونز: عرض ثلاثي الأبعاد</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<title>How Drones Fly: Types, Control and Physics</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><b>الدرونز ثلاثي الأبعاد</b><div><a href="#types">الأنواع</a><a href="#control">التحكم</a><a href="#physics">الفيزياء</a></div></nav>
+<i id="pg"></i>
+<nav><b>Drones in 3D</b><div><a href="#types">Types</a><a href="#hardware">Control</a><a href="#dynamics">Physics</a></div></nav>
+<div id="cnt">1 / 6</div>
 
 <section class="hero">
   <div>
-    <h1>كيف تطير<br>الطائرة بدون طيار؟</h1>
-    <p class="lead">جولة تفاعلية بثلاثة أبعاد في أنواع الطائرات المسيّرة، والعقل الإلكتروني الذي يتحكم بها، والفيزياء التي ترفعها في الهواء. اسحب أي مجسّم لتدويره.</p>
-    <a class="btn" href="#types">ابدأ الجولة</a>
+    <h1>How Drones Fly</h1>
+    <p class="sub">Types, control systems and the physics of flight</p>
+    <p class="lead">An interactive 3D presentation of unmanned aircraft: how their airframes differ, how the onboard electronics stabilise and steer them, and which physical laws keep them in the air.</p>
+    <p class="by">Presented by: Your Name, Department, University</p>
+    <p class="hint">Drag a model to rotate it. Use the ← → keys to change slides.</p>
   </div>
   <canvas id="c0" class="cv tall"></canvas>
 </section>
 
 <section id="types">
-  <h2>أنواع الدرونز</h2>
-  <p class="lead">تختلف الدرونز بحسب الطريقة التي تولّد بها قوة الرفع. اختر نوعاً وقارن بين تصميماتها.</p>
+  <h2>1. Types of Drones</h2>
+  <p class="lead">Drones differ mainly in how they generate lift. Select a type and rotate the model to compare the airframes.</p>
   <div class="grid">
     <canvas id="c1" class="cv"></canvas>
-    <div class="card"><div class="tabs" id="tabs"></div><h3 id="tn"></h3><p id="td"></p><ul id="tl"></ul></div>
+    <div class="card"><div class="tabs" id="tabs"></div><h3 id="tn"></h3><p id="td"></p><dl id="tl"></dl></div>
   </div>
 </section>
 
-<section id="control">
-  <h2>الجانب الأوتوماتيكي والتحكم</h2>
-  <p class="lead">لا يطير الدرون بيد الطيار وحدها؛ سلسلة من الأنظمة تقرأ وتقرر وتنفّذ مئات المرات في الثانية.</p>
-  <div class="flow">
-    <div class="card"><h3>١. محطة التحكم GCS</h3><p>جهاز التحكم أو تطبيق على الهاتف: يرسل الأوامر ويستقبل القياسات والفيديو عبر رابط راديو.</p></div>
-    <div class="card"><h3>٢. المتحكم بالطيران FC</h3><p>معالج يدمج قراءات الحساسات ويشغّل خوارزمية التوازن.</p></div>
-    <div class="card"><h3>٣. المتحكم بالسرعة ESC</h3><p>يحوّل أمر FC إلى تيار مناسب لكل محرك على حدة.</p></div>
-    <div class="card"><h3>٤. المحركات والسيرفو</h3><p>المحركات تولّد الدفع، والسيرفو تحرّك الأسطح في الطائرات ذات الأجنحة.</p></div>
-    <div class="card loop"><h3>٥. الحساسات IMU</h3><p>مقياس تسارع وجيروسكوب مع GPS وبارومتر: تعيد الوضع الفعلي إلى FC فتُغلق الحلقة.</p></div>
-  </div>
-  <div class="grid gap">
+<section id="hardware">
+  <h2>2. Automation and Control: Hardware</h2>
+  <p class="lead">Select a component to highlight it, then drag the slider to explode the airframe.</p>
+  <div class="grid">
     <canvas id="c2" class="cv"></canvas>
     <div class="card"><div class="tabs" id="ptabs"></div><h3 id="pn"></h3><p id="pd"></p>
-      <label class="rng">فكّ المكونات <input type="range" id="ex" min="0" max="1" step=".01" value="0"></label></div>
-  </div>
-  <div class="cards gap">
-    <div class="card"><h3>خوارزمية PID</h3><p>ثلاثة حدود تصحّح الفرق بين الوضع المطلوب والفعلي: P يتناسب مع الخطأ الحالي، I يجمع الخطأ المتراكم، D يتنبأ بالتغيّر السريع ويخمّد الاهتزاز.</p></div>
-    <div class="card"><h3>أوضاع الطيران</h3><p>يدوي Acro، مستقر Stabilize، تثبيت الموقع Loiter، مهمة بنقاط Auto، وعودة للمنزل RTL. عند فقد الإشارة أو ضعف البطارية يعمل Failsafe.</p></div>
-    <div class="card"><h3>الفحص والصيانة</h3><p>قبل كل رحلة: شقوق المراوح، ربط البراغي، انتفاخ البطارية، سلامة الأسلاك، معايرة البوصلة وIMU، وتحديث البرنامج الثابت.</p></div>
+      <label class="rng">Explode the airframe <input type="range" id="ex" min="0" max="1" step=".01" value="0"></label></div>
   </div>
 </section>
 
-<section id="physics">
-  <h2>الجانب الفيزيائي</h2>
-  <p class="lead">أربع قوى تحكم كل رحلة. غيّر وضع الدرون في المجسّم وراقب كيف تتغير سرعة كل محرك.</p>
+<section id="loop">
+  <h2>2. Automation and Control: The Control Loop</h2>
+  <p class="lead">The aircraft reads its sensors, compares the real state with the commanded one, and corrects it hundreds of times per second.</p>
+  <div class="flow">
+    <div class="card"><h3>1. Ground Control System</h3><p>A radio transmitter and/or software such as Mission Planner or QGroundControl. It sends commands and receives telemetry and video over a radio link.</p></div>
+    <div class="card"><h3>2. Flight Controller</h3><p>Fuses sensor data into an attitude and position estimate, runs the PID control loops, and handles arming and failsafes.</p></div>
+    <div class="card"><h3>3. ESCs</h3><p>Receive a throttle value for each motor and commutate the three phases of the brushless motor accordingly.</p></div>
+    <div class="card"><h3>4. Motors and Servos</h3><p>Motors produce thrust. Servos, driven by 1000–2000 µs PWM pulses, move control surfaces on aeroplanes and the swashplate on helicopters.</p></div>
+    <div class="card loop"><h3>5. Sensors (feedback)</h3><p>Gyroscope, accelerometer, magnetometer, barometer and GNSS report the real motion back to the flight controller, closing the loop.</p></div>
+  </div>
+  <div class="cards gap">
+    <div class="card"><h3>PID control</h3><p>The correction is <code>u = Kp·e + Ki·∫e dt + Kd·de/dt</code>, where e is the error between target and measured angle or rate. P reacts to the present error, I removes steady offset, and D damps overshoot.</p></div>
+    <div class="card"><h3>Flight modes</h3><p>Acro (rate control), Stabilize (self-levelling), Altitude Hold, Loiter (GNSS position hold), Auto (waypoint missions) and RTL (return to launch). A failsafe triggers on lost link or low battery.</p></div>
+    <div class="card"><h3>Inspection and maintenance</h3><p>Before each flight: check the airframe and propellers for cracks, fastener tightness, motor play, battery swelling and charge, wiring and connectors, firmware, compass and IMU calibration, GNSS lock and failsafe settings.</p></div>
+  </div>
+</section>
+
+<section id="dynamics">
+  <h2>3. Physics of Flight: Controlling Motion</h2>
+  <p class="lead">A multirotor steers only by changing motor speeds. Choose a manoeuvre and watch the four motors respond.</p>
   <div class="grid">
     <canvas id="c3" class="cv"></canvas>
     <div class="card"><div class="tabs" id="mtabs"></div><p id="md"></p><div id="bars"></div></div>
   </div>
-  <div class="cards gap">
-    <div class="card"><h3>القوى الأربع</h3><p>الرفع للأعلى، والوزن <code dir="ltr">W = m·g</code> للأسفل، والدفع للأمام، والسحب Drag عكس الحركة. التحليق يعني أن الرفع يساوي الوزن.</p></div>
-    <div class="card"><h3>قانون نيوتن الثالث</h3><p>المراوح تدفع الهواء للأسفل فيدفعها الهواء للأعلى بقوة مساوية. الدفع <code dir="ltr">T ≈ ṁ·v</code> أي كتلة الهواء المدفوع في الثانية مضروبة في سرعته.</p></div>
-    <div class="card"><h3>عزم الدوران</h3><p>كل محرك يولّد عزماً معاكساً لدورانه، لذلك تدور المراوح بالتناوب مع عقارب الساعة وعكسها فيُلغي بعضها بعضاً. وبكسر هذا التوازن يحدث الدوران Yaw.</p></div>
-    <div class="card"><h3>الجناح وبرنولي</h3><p>في الطائرات ثابتة الجناح: <code dir="ltr">L = ½·ρ·v²·S·C<sub>L</sub></code>. يزداد الرفع مع مربع السرعة ومساحة الجناح وزاوية الهجوم، بفضل فرق الضغط بين وجهي الجناح.</p></div>
-  </div>
-  <div class="card calc gap"><h3>حاسبة التحليق</h3>
-    <label class="rng">كتلة الدرون: <b id="mv"></b> كغ <input type="range" id="m" min=".25" max="5" step=".05" value="1.2"></label>
-    <p>الوزن <b id="w"></b> نيوتن، والدفع الكلي الموصى به لا يقل عن <b id="th"></b> نيوتن (ضعف الوزن)، أي نحو <b id="pm"></b> غرام-قوة لكل محرك في رباعي.</p></div>
 </section>
 
-<footer>مشروع تعليمي مبني بـ three.js</footer>
+<section id="principles">
+  <h2>3. Physics of Flight: Core Principles</h2>
+  <div class="cards">
+    <div class="card"><h3>The four forces</h3><p>Lift or thrust acts upward, weight <code>W = m·g</code> downward, thrust forward and drag opposes motion. In steady hover, total thrust equals weight; a thrust-to-weight ratio of at least 2:1 leaves margin for manoeuvres.</p></div>
+    <div class="card"><h3>Newton’s third law and momentum theory</h3><p>A rotor accelerates air downward and the air pushes the rotor up. For an ideal rotor of disc area A, thrust <code>T = 2ρA·v²</code> and hover power <code>P = T<sup>3/2</sup> / √(2ρA)</code>, so a larger disc needs less power per newton.</p></div>
+    <div class="card"><h3>Torque balance</h3><p>Each motor exerts a reaction torque on the airframe opposite to its rotation. Pairs of clockwise and counter-clockwise propellers cancel it, and a deliberate imbalance between the pairs produces yaw.</p></div>
+    <div class="card"><h3>Wings and lift</h3><p>For a wing, <code>L = ½·ρ·v²·S·C<sub>L</sub></code>. Lift grows with the square of airspeed, wing area and angle of attack, and results from the pressure difference between the upper and lower surfaces (Bernoulli) and the turning of the airflow.</p></div>
+  </div>
+  <div class="card calc gap"><h3>Hover calculator</h3>
+    <div class="two">
+      <label class="rng">Mass: <b id="mv"></b> kg <input type="range" id="m" min=".25" max="5" step=".05" value="1.2"></label>
+      <label class="rng">Propeller diameter: <b id="dv"></b> in <input type="range" id="dia" min="5" max="15" step="1" value="10"></label>
+    </div>
+    <p>Weight <b id="w"></b> N. Recommended total thrust at least <b id="th"></b> N (2 × weight), about <b id="pm"></b> gf per motor on a quadcopter. Ideal hover power <b id="pi"></b> W; estimated electrical power about <b id="pe"></b> W (overall efficiency 0.55).</p></div>
+</section>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="models.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
