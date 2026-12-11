@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الدرونز: عرض ثلاثي الأبعاد</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><b>الدرونز ثلاثي الأبعاد</b><div><a href="#types">الأنواع</a><a href="#control">التحكم</a><a href="#physics">الفيزياء</a></div></nav>
+
+<section class="hero">
+  <div>
+    <h1>كيف تطير<br>الطائرة بدون طيار؟</h1>
+    <p class="lead">جولة تفاعلية بثلاثة أبعاد في أنواع الطائرات المسيّرة، والعقل الإلكتروني الذي يتحكم بها، والفيزياء التي ترفعها في الهواء. اسحب أي مجسّم لتدويره.</p>
+    <a class="btn" href="#types">ابدأ الجولة</a>
+  </div>
+  <canvas id="c0" class="cv tall"></canvas>
+</section>
+
+<section id="types">
+  <h2>أنواع الدرونز</h2>
+  <p class="lead">تختلف الدرونز بحسب الطريقة التي تولّد بها قوة الرفع. اختر نوعاً وقارن بين تصميماتها.</p>
+  <div class="grid">
+    <canvas id="c1" class="cv"></canvas>
+    <div class="card"><div class="tabs" id="tabs"></div><h3 id="tn"></h3><p id="td"></p><ul id="tl"></ul></div>
+  </div>
+</section>
+
+<section id="control">
+  <h2>الجانب الأوتوماتيكي والتحكم</h2>
+  <p class="lead">لا يطير الدرون بيد الطيار وحدها؛ سلسلة من الأنظمة تقرأ وتقرر وتنفّذ مئات المرات في الثانية.</p>
+  <div class="flow">
+    <div class="card"><h3>١. محطة التحكم GCS</h3><p>جهاز التحكم أو تطبيق على الهاتف: يرسل الأوامر ويستقبل القياسات والفيديو عبر رابط راديو.</p></div>
+    <div class="card"><h3>٢. المتحكم بالطيران FC</h3><p>معالج يدمج قراءات الحساسات ويشغّل خوارزمية التوازن.</p></div>
+    <div class="card"><h3>٣. المتحكم بالسرعة ESC</h3><p>يحوّل أمر FC إلى تيار مناسب لكل محرك على حدة.</p></div>
+    <div class="card"><h3>٤. المحركات والسيرفو</h3><p>المحركات تولّد الدفع، والسيرفو تحرّك الأسطح في الطائرات ذات الأجنحة.</p></div>
+    <div class="card loop"><h3>٥. الحساسات IMU</h3><p>مقياس تسارع وجيروسكوب مع GPS وبارومتر: تعيد الوضع الفعلي إلى FC فتُغلق الحلقة.</p></div>
+  </div>
+  <div class="grid gap">
+    <canvas id="c2" class="cv"></canvas>
+    <div class="card"><div class="tabs" id="ptabs"></div><h3 id="pn"></h3><p id="pd"></p>
+      <label class="rng">فكّ المكونات <input type="range" id="ex" min="0" max="1" step=".01" value="0"></label></div>
+  </div>
+  <div class="cards gap">
+    <div class="card"><h3>خوارزمية PID</h3><p>ثلاثة حدود تصحّح الفرق بين الوضع المطلوب والفعلي: P يتناسب مع الخطأ الحالي، I يجمع الخطأ المتراكم، D يتنبأ بالتغيّر السريع ويخمّد الاهتزاز.</p></div>
+    <div class="card"><h3>أوضاع الطيران</h3><p>يدوي Acro، مستقر Stabilize، تثبيت الموقع Loiter، مهمة بنقاط Auto، وعودة للمنزل RTL. عند فقد الإشارة أو ضعف البطارية يعمل Failsafe.</p></div>
+    <div class="card"><h3>الفحص والصيانة</h3><p>قبل كل رحلة: شقوق المراوح، ربط البراغي، انتفاخ البطارية، سلامة الأسلاك، معايرة البوصلة وIMU، وتحديث البرنامج الثابت.</p></div>
+  </div>
+</section>
+
+<section id="physics">
+  <h2>الجانب الفيزيائي</h2>
+  <p class="lead">أربع قوى تحكم كل رحلة. غيّر وضع الدرون في المجسّم وراقب كيف تتغير سرعة كل محرك.</p>
+  <div class="grid">
+    <canvas id="c3" class="cv"></canvas>
+    <div class="card"><div class="tabs" id="mtabs"></div><p id="md"></p><div id="bars"></div></div>
+  </div>
+  <div class="cards gap">
+    <div class="card"><h3>القوى الأربع</h3><p>الرفع للأعلى، والوزن <code dir="ltr">W = m·g</code> للأسفل، والدفع للأمام، والسحب Drag عكس الحركة. التحليق يعني أن الرفع يساوي الوزن.</p></div>
+    <div class="card"><h3>قانون نيوتن الثالث</h3><p>المراوح تدفع الهواء للأسفل فيدفعها الهواء للأعلى بقوة مساوية. الدفع <code dir="ltr">T ≈ ṁ·v</code> أي كتلة الهواء المدفوع في الثانية مضروبة في سرعته.</p></div>
+    <div class="card"><h3>عزم الدوران</h3><p>كل محرك يولّد عزماً معاكساً لدورانه، لذلك تدور المراوح بالتناوب مع عقارب الساعة وعكسها فيُلغي بعضها بعضاً. وبكسر هذا التوازن يحدث الدوران Yaw.</p></div>
+    <div class="card"><h3>الجناح وبرنولي</h3><p>في الطائرات ثابتة الجناح: <code dir="ltr">L = ½·ρ·v²·S·C<sub>L</sub></code>. يزداد الرفع مع مربع السرعة ومساحة الجناح وزاوية الهجوم، بفضل فرق الضغط بين وجهي الجناح.</p></div>
+  </div>
+  <div class="card calc gap"><h3>حاسبة التحليق</h3>
+    <label class="rng">كتلة الدرون: <b id="mv"></b> كغ <input type="range" id="m" min=".25" max="5" step=".05" value="1.2"></label>
+    <p>الوزن <b id="w"></b> نيوتن، والدفع الكلي الموصى به لا يقل عن <b id="th"></b> نيوتن (ضعف الوزن)، أي نحو <b id="pm"></b> غرام-قوة لكل محرك في رباعي.</p></div>
+</section>
+
+<footer>مشروع تعليمي مبني بـ three.js</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
