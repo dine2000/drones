@@ -1,91 +1,304 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How Drones Fly: Types, Control and Physics</title>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<title>How Drones Fly · Types, Control and Physics in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <i id="pg"></i>
-<nav><b>Drones in 3D</b><div><a href="#types">Types</a><a href="#hardware">Control</a><a href="#dynamics">Physics</a></div></nav>
-<div id="cnt">1 / 6</div>
 
-<section class="hero">
-  <div>
-    <h1>How Drones Fly</h1>
-    <p class="sub">Types, control systems and the physics of flight</p>
-    <p class="lead">An interactive 3D presentation of unmanned aircraft: how their airframes differ, how the onboard electronics stabilise and steer them, and which physical laws keep them in the air.</p>
-    <p class="by">Presented by: Your Name, Department, University</p>
-    <p class="hint">Drag a model to rotate it. Use the ← → keys to change slides.</p>
+<header class="topbar">
+  <a class="brand" href="#hero"><span class="dot"></span>Drones <em>in 3D</em></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#types">Types</a>
+    <a href="#anatomy">Anatomy</a>
+    <a href="#motion">Motion</a>
+    <a href="#loop">Control</a>
+    <a href="#physics">Physics</a>
+    <a href="#view">View</a>
+    <a href="#calc">Design</a>
+  </nav>
+  <div class="tools">
+    <button id="theme" class="icon-btn" type="button" aria-label="Switch light or dark theme">☀</button>
   </div>
-  <canvas id="c0" class="cv tall"></canvas>
+</header>
+<div id="cnt" class="counter">01 / 08</div>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section id="hero" class="hero">
+  <div class="hero-copy">
+    <p class="kicker">Interactive lecture · 3D</p>
+    <h1>How drones fly</h1>
+    <p class="sub">Airframes, control systems and the physics of flight</p>
+    <p class="lead">An interactive presentation of unmanned aircraft. Compare four airframes, explode a quadcopter to its parts, run each type of manoeuvre, and read the laws that keep it in the air. Every model is clickable, and every number follows the formulas shown below.</p>
+    <div class="chips"><span>4 airframes</span><span>4 motion labs</span><span>9 parts</span><span>8 laws</span></div>
+    <p class="hint">Drag to orbit · scroll or use + / − to zoom · click any part for its details · ⛶ for full screen · ← → to change slides</p>
+  </div>
+  <div class="stage-wrap hero-stage" data-stage="c0">
+    <canvas id="c0"></canvas>
+    <div class="stage-top"><span class="badge">Live 3D</span><span class="scale">quadcopter · 0.6 m</span></div>
+    <div class="dock">
+      <button type="button" data-act="out" aria-label="Zoom out">−</button>
+      <span class="zoom" data-zoom>100%</span>
+      <button type="button" data-act="in" aria-label="Zoom in">+</button>
+      <button type="button" data-act="reset" aria-label="Reset camera">⟲</button>
+      <button type="button" data-act="full" aria-label="Full screen">⛶</button>
+    </div>
+    <div class="info" hidden></div>
+  </div>
 </section>
 
+<!-- ============ TYPES ============ -->
 <section id="types">
-  <h2>1. Types of Drones</h2>
-  <p class="lead">Drones differ mainly in how they generate lift. Select a type and rotate the model to compare the airframes.</p>
-  <div class="grid">
-    <canvas id="c1" class="cv"></canvas>
-    <div class="card"><div class="tabs" id="tabs"></div><h3 id="tn"></h3><p id="td"></p><dl id="tl"></dl></div>
+  <div class="section-head">
+    <p class="kicker">01 · Airframes</p>
+    <h2>Four ways to make lift</h2>
+    <p class="section-lead">Drones differ mainly in how they make lift. Pick a type, then drag and zoom the model to compare the airframes.</p>
+  </div>
+  <div class="split">
+    <div class="stage-wrap" data-stage="c1">
+      <canvas id="c1"></canvas>
+      <div class="stage-top"><span class="badge">Live 3D</span><span class="scale" id="tscale">quadcopter · 0.6 m</span></div>
+      <div class="dock">
+        <button type="button" data-act="out" aria-label="Zoom out">−</button>
+        <span class="zoom" data-zoom>100%</span>
+        <button type="button" data-act="in" aria-label="Zoom in">+</button>
+        <button type="button" data-act="reset" aria-label="Reset camera">⟲</button>
+        <button type="button" data-act="full" aria-label="Full screen">⛶</button>
+      </div>
+      <div class="info" hidden></div>
+    </div>
+    <aside class="panel">
+      <div class="tabs" id="tabs"></div>
+      <h3 id="tn"></h3>
+      <p id="td"></p>
+      <dl id="tl" class="spec-list"></dl>
+      <p class="note">Click any part of the model to see its role and importance.</p>
+    </aside>
   </div>
 </section>
 
-<section id="hardware">
-  <h2>2. Automation and Control: Hardware</h2>
-  <p class="lead">Select a component to highlight it, then drag the slider to explode the airframe.</p>
-  <div class="grid">
-    <canvas id="c2" class="cv"></canvas>
-    <div class="card"><div class="tabs" id="ptabs"></div><h3 id="pn"></h3><p id="pd"></p>
-      <label class="rng">Explode the airframe <input type="range" id="ex" min="0" max="1" step=".01" value="0"></label></div>
+<!-- ============ ANATOMY ============ -->
+<section id="anatomy">
+  <div class="section-head">
+    <p class="kicker">02 · Anatomy</p>
+    <h2>What is inside the airframe</h2>
+    <p class="section-lead">Select a component, then drag the slider to explode the quadcopter. A box marks the selected part; the panel gives its specification and why it matters.</p>
+  </div>
+  <div class="split wide">
+    <div class="stage-wrap" data-stage="c2">
+      <canvas id="c2"></canvas>
+      <div class="stage-top"><span class="badge">Exploded view</span><span class="scale">scale 1 unit ≈ 0.5 m</span></div>
+      <div class="dock">
+        <button type="button" data-act="out" aria-label="Zoom out">−</button>
+        <span class="zoom" data-zoom>100%</span>
+        <button type="button" data-act="in" aria-label="Zoom in">+</button>
+        <button type="button" data-act="reset" aria-label="Reset camera">⟲</button>
+        <button type="button" data-act="full" aria-label="Full screen">⛶</button>
+      </div>
+      <div class="info" hidden></div>
+    </div>
+    <aside class="panel">
+      <div class="partlist" id="plist"></div>
+      <h3 id="pn"></h3>
+      <p id="pd"></p>
+      <div class="imp" id="pimp"></div>
+      <label class="rng">Explode the airframe <output id="exv">0%</output>
+        <input id="ex" type="range" min="0" max="1" step=".01" value="0">
+      </label>
+      <p class="note">Click the model directly, or use the list above. Importance shows how much a failure of this part affects the flight.</p>
+    </aside>
   </div>
 </section>
 
+<!-- ============ MOTION ============ -->
+<section id="motion">
+  <div class="section-head">
+    <p class="kicker">03 · Motion lab</p>
+    <h2>Every type of movement, simulated</h2>
+    <p class="section-lead">Choose an airframe, then a manoeuvre. The model and the bars show how each control changes. Each class uses a different way to steer.</p>
+  </div>
+  <div class="split wide">
+    <div class="stage-wrap" data-stage="c3">
+      <canvas id="c3"></canvas>
+      <div class="stage-top"><span class="badge">Live simulation</span><span class="scale" id="mscale">multirotor</span></div>
+      <div class="dock">
+        <button type="button" data-act="out" aria-label="Zoom out">−</button>
+        <span class="zoom" data-zoom>100%</span>
+        <button type="button" data-act="in" aria-label="Zoom in">+</button>
+        <button type="button" data-act="reset" aria-label="Reset camera">⟲</button>
+        <button type="button" data-act="full" aria-label="Full screen">⛶</button>
+      </div>
+      <div class="info" hidden></div>
+    </div>
+    <aside class="panel">
+      <div class="tabs" id="classtabs"></div>
+      <div class="tabs sub" id="mtabs"></div>
+      <h3 id="mn"></h3>
+      <p id="md"></p>
+      <div id="bars" class="bars"></div>
+      <p class="note">Bars show the command sent to each control, from 0 to 100%. In a multirotor, motor mix alone creates all motion.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ CONTROL ============ -->
 <section id="loop">
-  <h2>2. Automation and Control: The Control Loop</h2>
-  <p class="lead">The aircraft reads its sensors, compares the real state with the commanded one, and corrects it hundreds of times per second.</p>
+  <div class="section-head">
+    <p class="kicker">04 · Automation</p>
+    <h2>The control loop</h2>
+    <p class="section-lead">The aircraft reads its sensors, compares the real state with the commanded state and corrects the error hundreds of times per second.</p>
+  </div>
   <div class="flow">
-    <div class="card"><h3>1. Ground Control System</h3><p>A radio transmitter and/or software such as Mission Planner or QGroundControl. It sends commands and receives telemetry and video over a radio link.</p></div>
-    <div class="card"><h3>2. Flight Controller</h3><p>Fuses sensor data into an attitude and position estimate, runs the PID control loops, and handles arming and failsafes.</p></div>
-    <div class="card"><h3>3. ESCs</h3><p>Receive a throttle value for each motor and commutate the three phases of the brushless motor accordingly.</p></div>
-    <div class="card"><h3>4. Motors and Servos</h3><p>Motors produce thrust. Servos, driven by 1000–2000 µs PWM pulses, move control surfaces on aeroplanes and the swashplate on helicopters.</p></div>
-    <div class="card loop"><h3>5. Sensors (feedback)</h3><p>Gyroscope, accelerometer, magnetometer, barometer and GNSS report the real motion back to the flight controller, closing the loop.</p></div>
+    <div class="card"><span class="step">1</span><h3>Ground station</h3><p>A transmitter or software such as Mission Planner or QGroundControl. It sends commands and receives telemetry and video over a radio link.</p></div>
+    <div class="card"><span class="step">2</span><h3>Flight controller</h3><p>Fuses sensor data into an attitude and position estimate, runs the PID loops, and handles arming and failsafes.</p></div>
+    <div class="card"><span class="step">3</span><h3>ESCs</h3><p>Receive a throttle value for each motor and commutate the three phases of the brushless motor.</p></div>
+    <div class="card"><span class="step">4</span><h3>Motors and servos</h3><p>Motors produce thrust. Servos, driven by 1000–2000 µs PWM, move aircraft control surfaces and the helicopter swashplate.</p></div>
+    <div class="card loop"><span class="step">5</span><h3>Sensors · feedback</h3><p>Gyroscope, accelerometer, magnetometer, barometer and GNSS report the real motion back to the controller, closing the loop.</p></div>
   </div>
   <div class="cards gap">
-    <div class="card"><h3>PID control</h3><p>The correction is <code>u = Kp·e + Ki·∫e dt + Kd·de/dt</code>, where e is the error between target and measured angle or rate. P reacts to the present error, I removes steady offset, and D damps overshoot.</p></div>
-    <div class="card"><h3>Flight modes</h3><p>Acro (rate control), Stabilize (self-levelling), Altitude Hold, Loiter (GNSS position hold), Auto (waypoint missions) and RTL (return to launch). A failsafe triggers on lost link or low battery.</p></div>
-    <div class="card"><h3>Inspection and maintenance</h3><p>Before each flight: check the airframe and propellers for cracks, fastener tightness, motor play, battery swelling and charge, wiring and connectors, firmware, compass and IMU calibration, GNSS lock and failsafe settings.</p></div>
+    <div class="card"><h3>PID control</h3><p>The correction is <code>u = K<sub>p</sub>·e + K<sub>i</sub>·∫e dt + K<sub>d</sub>·de/dt</code>, where <code>e</code> is the error between target and measured rate. P reacts to the present error, I removes steady offset, and D damps overshoot.</p></div>
+    <div class="card"><h3>Flight modes</h3><p>Acro (rate control), Stabilize (self-levelling), Altitude Hold, Loiter (GNSS position hold), Auto (waypoint mission) and RTL (return to launch). A failsafe triggers on lost link or low battery.</p></div>
+    <div class="card"><h3>Before every flight</h3><p>Check the frame and propellers for cracks, fastener tightness, motor play, battery swelling and charge, wiring, firmware, compass and IMU calibration, GNSS lock and failsafe settings.</p></div>
   </div>
 </section>
 
-<section id="dynamics">
-  <h2>3. Physics of Flight: Controlling Motion</h2>
-  <p class="lead">A multirotor steers only by changing motor speeds. Choose a manoeuvre and watch the four motors respond.</p>
-  <div class="grid">
-    <canvas id="c3" class="cv"></canvas>
-    <div class="card"><div class="tabs" id="mtabs"></div><p id="md"></p><div id="bars"></div></div>
+<!-- ============ PHYSICS ============ -->
+<section id="physics">
+  <div class="section-head">
+    <p class="kicker">05 · Laws of flight</p>
+    <h2>The physics, with units</h2>
+    <p class="section-lead">These are the relations used by the motion lab and the design calculator. Values use g = 9.81 m/s² and air density ρ = 1.225 kg/m³ at sea level.</p>
+  </div>
+  <div class="cards laws">
+    <div class="card"><span class="tag">Newton II</span><h3>Force and acceleration</h3><p class="formula">ΣF = m · a</p><p>Every change of velocity needs a net force. In hover the net force is zero; in a climb it is <code>T − W</code>.</p></div>
+    <div class="card"><span class="tag">Equilibrium</span><h3>Hover condition</h3><p class="formula">T = m · g</p><p>Total thrust must equal weight. A thrust-to-weight ratio of at least 2:1 leaves margin for wind and manoeuvres.</p></div>
+    <div class="card"><span class="tag">Momentum theory</span><h3>Rotor thrust and power</h3><p class="formula">T = 2ρA·v<sub>i</sub>²  ·  P = T<sup>3/2</sup> / √(2ρA)</p><p>A larger disc area A moves more air for the same thrust, so it needs less power per newton.</p></div>
+    <div class="card"><span class="tag">Newton III</span><h3>Torque balance and yaw</h3><p class="formula">ΣQ = 0 in hover</p><p>Each rotor pushes reaction torque on the frame. Clockwise and counter-clockwise pairs cancel it; a deliberate imbalance yaws the aircraft.</p></div>
+    <div class="card"><span class="tag">Aerodynamics</span><h3>Wing lift</h3><p class="formula">L = ½·ρ·v²·S·C<sub>L</sub></p><p>Lift grows with the square of airspeed, wing area and lift coefficient. A fixed-wing cannot hover because zero speed gives zero lift.</p></div>
+    <div class="card"><span class="tag">Aerodynamics</span><h3>Drag and efficiency</h3><p class="formula">D = ½·ρ·v²·S·C<sub>D</sub></p><p>In cruise, thrust equals drag. Induced drag falls with speed, parasite drag rises, so every aircraft has a best-speed point.</p></div>
+    <div class="card"><span class="tag">Control limit</span><h3>Tilt and acceleration</h3><p class="formula">a = g · tan θ  ·  cos θ<sub>max</sub> = 1 / (T/W)</p><p>A multirotor accelerates by tilting its thrust vector. At T/W = 2 the limit is 60°, giving about 17 m/s² horizontal acceleration.</p></div>
+    <div class="card"><span class="tag">Energy</span><h3>Endurance</h3><p class="formula">t = E · η / P</p><p>Battery energy E (Wh), usable fraction and overall efficiency set flight time. Hover power grows with the cube of weight at fixed disc area.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table class="law-table">
+      <caption>Symbols and reference values</caption>
+      <thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value used</th></tr></thead>
+      <tbody>
+        <tr><td>m</td><td>mass</td><td>kg</td><td>1.20</td></tr>
+        <tr><td>g</td><td>gravity</td><td>m/s²</td><td>9.81</td></tr>
+        <tr><td>ρ</td><td>air density, sea level</td><td>kg/m³</td><td>1.225</td></tr>
+        <tr><td>A</td><td>total rotor disc area</td><td>m²</td><td>computed</td></tr>
+        <tr><td>T</td><td>total thrust</td><td>N</td><td>2 × W for design</td></tr>
+        <tr><td>P</td><td>ideal hover power</td><td>W</td><td>computed</td></tr>
+        <tr><td>η</td><td>motor, ESC and propeller efficiency</td><td>—</td><td>0.55</td></tr>
+        <tr><td>θ</td><td>tilt of the thrust vector</td><td>deg</td><td>0–60</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<section id="principles">
-  <h2>3. Physics of Flight: Core Principles</h2>
-  <div class="cards">
-    <div class="card"><h3>The four forces</h3><p>Lift or thrust acts upward, weight <code>W = m·g</code> downward, thrust forward and drag opposes motion. In steady hover, total thrust equals weight; a thrust-to-weight ratio of at least 2:1 leaves margin for manoeuvres.</p></div>
-    <div class="card"><h3>Newton’s third law and momentum theory</h3><p>A rotor accelerates air downward and the air pushes the rotor up. For an ideal rotor of disc area A, thrust <code>T = 2ρA·v²</code> and hover power <code>P = T<sup>3/2</sup> / √(2ρA)</code>, so a larger disc needs less power per newton.</p></div>
-    <div class="card"><h3>Torque balance</h3><p>Each motor exerts a reaction torque on the airframe opposite to its rotation. Pairs of clockwise and counter-clockwise propellers cancel it, and a deliberate imbalance between the pairs produces yaw.</p></div>
-    <div class="card"><h3>Wings and lift</h3><p>For a wing, <code>L = ½·ρ·v²·S·C<sub>L</sub></code>. Lift grows with the square of airspeed, wing area and angle of attack, and results from the pressure difference between the upper and lower surfaces (Bernoulli) and the turning of the airflow.</p></div>
+<!-- ============ VIEW ============ -->
+<section id="view">
+  <div class="section-head">
+    <p class="kicker">06 · Display</p>
+    <h2>View settings and accuracy</h2>
+    <p class="section-lead">These settings apply to all four viewer windows. Zoom is per window: 50% to 400%, with a reset for the camera.</p>
   </div>
-  <div class="card calc gap"><h3>Hover calculator</h3>
-    <div class="two">
-      <label class="rng">Mass: <b id="mv"></b> kg <input type="range" id="m" min=".25" max="5" step=".05" value="1.2"></label>
-      <label class="rng">Propeller diameter: <b id="dv"></b> in <input type="range" id="dia" min="5" max="15" step="1" value="10"></label>
+  <div class="split">
+    <div class="card settings">
+      <h3>Render options</h3>
+      <label class="rng">Auto-rotate speed <output id="oautov">55%</output>
+        <input id="oauto" type="range" min="0" max="150" step="5" value="55">
+      </label>
+      <label class="chk"><input id="ogrid" type="checkbox" checked> Show ground grid and scale rings</label>
+      <label class="chk"><input id="owire" type="checkbox"> Wireframe (inspect the geometry)</label>
+      <label class="select">Render quality
+        <select id="oquality">
+          <option value="auto">Auto (device pixels, max 2×)</option>
+          <option value="1">1× — best performance</option>
+          <option value="2">2× — sharpest edges</option>
+        </select>
+      </label>
+      <p class="note">Full screen, zoom and camera reset sit in the dock of every window. Press Esc to leave full screen.</p>
     </div>
-    <p>Weight <b id="w"></b> N. Recommended total thrust at least <b id="th"></b> N (2 × weight), about <b id="pm"></b> gf per motor on a quadcopter. Ideal hover power <b id="pi"></b> W; estimated electrical power about <b id="pe"></b> W (overall efficiency 0.55).</p></div>
+    <div class="card accuracy">
+      <h3>Display accuracy</h3>
+      <ul class="ticks">
+        <li><b>Scale.</b> One world unit ≈ 0.5 m on the quadcopter. The ground rings are 2 m and 3 m radius at that scale.</li>
+        <li><b>Geometry.</b> Wings use a NACA 2412 section; propeller blades are twisted and tapered; rotor discs are shown at true radius.</li>
+        <li><b>Motion.</b> The simulation is kinematic, not a full flight-dynamics solver. Angles and motor mix follow the equations above; inertia and air turbulence are not modelled.</li>
+        <li><b>Numbers.</b> Hover power uses ideal momentum theory and a stated efficiency, so it is a design estimate, not a measured value.</li>
+        <li><b>Colour.</b> Teal marks active or high-importance parts; sand marks energy and load-bearing parts.</li>
+      </ul>
+    </div>
+  </div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="models.js"></script>
-<script src="app.js"></script>
+<!-- ============ CALC ============ -->
+<section id="calc">
+  <div class="section-head">
+    <p class="kicker">07 · Design</p>
+    <h2>Hover and endurance calculator</h2>
+    <p class="section-lead">Set the airframe values. The calculator returns weight, required thrust, disc loading, hover power and an endurance estimate from the battery.</p>
+  </div>
+  <div class="split wide">
+    <form class="card calc" id="calcForm" onsubmit="return false">
+      <h3>Inputs</h3>
+      <label class="rng">Mass <b id="mv">1.20</b> kg
+        <input id="m" type="range" min=".25" max="8" step=".05" value="1.2">
+      </label>
+      <label class="rng">Propeller diameter <b id="dv">10</b> in
+        <input id="dia" type="range" min="5" max="30" step="1" value="10">
+      </label>
+      <label class="rng">Number of motors <b id="nv">4</b>
+        <input id="n" type="range" min="3" max="8" step="1" value="4">
+      </label>
+      <label class="rng">Battery capacity <b id="capv">5000</b> mAh
+        <input id="cap" type="range" min="1000" max="22000" step="500" value="5000">
+      </label>
+      <label class="rng">Battery cells <b id="cellv">4</b>S
+        <input id="cell" type="range" min="2" max="12" step="1" value="4">
+      </label>
+      <label class="rng">Overall efficiency <b id="effv">55%</b>
+        <input id="eff" type="range" min=".35" max=".8" step=".01" value=".55">
+      </label>
+    </form>
+    <div class="card results">
+      <h3>Results</h3>
+      <div class="stats">
+        <div><span>Weight W</span><b id="oW">—</b></div>
+        <div><span>Thrust for 2:1</span><b id="oTh">—</b></div>
+        <div><span>Thrust per motor</span><b id="oPer">—</b></div>
+        <div><span>Disc loading</span><b id="oDisc">—</b></div>
+        <div><span>Ideal hover power</span><b id="oPow">—</b></div>
+        <div><span>Electrical power</span><b id="oElec">—</b></div>
+        <div><span>Battery energy</span><b id="oWh">—</b></div>
+        <div><span>Endurance at 80% usable</span><b id="oTime">—</b></div>
+      </div>
+      <div class="callout">
+        <span>Control limit at T/W = 2</span>
+        <b id="oTilt">—</b>
+        <p>Horizontal acceleration a = g·tan θ. This is the physical limit of tilt control, and the reason a drone leans to move.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="foot">
+    <span>How drones fly · interactive 3D presentation</span>
+    <span>Models and simulation built with Three.js · units SI</span>
+  </footer>
+</section>
+
+</main>
+
+<script src="three.min.js"></script>
+<script src="models.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
